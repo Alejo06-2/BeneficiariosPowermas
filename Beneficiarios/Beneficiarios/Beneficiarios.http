@@ -1,0 +1,4 @@
+@Beneficiarios_HostAddress = http://localhost:5264
+
+GET {{Beneficiarios_HostAddress}}/api/health
+Accept: text/plain
