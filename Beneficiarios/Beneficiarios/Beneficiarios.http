@@ -7,3 +7,8 @@ Accept: text/plain
 
 GET {{Beneficiarios_HostAddress}}/api/documentos-identidad
 Accept: application/json
+
+###
+
+GET {{Beneficiarios_HostAddress}}/api/beneficiarios
+Accept: application/json

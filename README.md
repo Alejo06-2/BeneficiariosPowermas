@@ -47,6 +47,8 @@ La API usa `http://localhost:5264`. Swagger está en `/swagger` y `/api/health` 
 
 `GET /api/documentos-identidad` lista los tipos activos. La configuración de desarrollo usa `localhost\SQLEXPRESS` con autenticación de Windows. Para otra instancia o entorno, configura `ConnectionStrings__Beneficiarios` con la cadena correspondiente.
 
+El CRUD de beneficiarios está en Swagger. `GET /api/beneficiarios` lista registros y `POST /api/beneficiarios` crea uno. `GET`, `PUT` y `DELETE` operan sobre `/api/beneficiarios/{id}`. La API devuelve `400` si la validación falla, `404` para registros inexistentes y `409` si ya existe el documento.
+
 Frontend, desde `BeneficiariosFront/`:
 
 ```powershell
