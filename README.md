@@ -45,6 +45,8 @@ dotnet run --project Beneficiarios/Beneficiarios.csproj --launch-profile http
 
 La API usa `http://localhost:5264`. Swagger está en `/swagger` y `/api/health` permite comprobar que el proceso está disponible.
 
+`GET /api/documentos-identidad` lista los tipos activos. La configuración de desarrollo usa `localhost\SQLEXPRESS` con autenticación de Windows. Para otra instancia o entorno, configura `ConnectionStrings__Beneficiarios` con la cadena correspondiente.
+
 Frontend, desde `BeneficiariosFront/`:
 
 ```powershell

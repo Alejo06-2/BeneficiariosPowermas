@@ -2,3 +2,8 @@
 
 GET {{Beneficiarios_HostAddress}}/api/health
 Accept: text/plain
+
+###
+
+GET {{Beneficiarios_HostAddress}}/api/documentos-identidad
+Accept: application/json
