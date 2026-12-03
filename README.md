@@ -1,6 +1,13 @@
 # Gestión de Beneficiarios
 
-Sistema de registro de beneficiarios para un programa social multipaís.
+Aplicación para registrar, consultar, editar y eliminar beneficiarios de un programa social multipaís. El catálogo de documentos determina el formato del número de identificación según el país y el tipo elegido.
+
+## Requisitos
+
+- SDK de .NET 8.
+- Node.js 22.12 o posterior y npm.
+- SQL Server. La configuración local incluida usa SQL Server Express y autenticación de Windows.
+- `sqlcmd` o un cliente de SQL Server para ejecutar los scripts.
 
 ## Estructura
 
@@ -11,7 +18,7 @@ Sistema de registro de beneficiarios para un programa social multipaís.
 | `Beneficiarios/Beneficiarios.Infrastructure` | Adaptadores de persistencia para Dapper y SQL Server. |
 | `Beneficiarios/Beneficiarios` | API ASP.NET Core y punto de configuración de dependencias. |
 | `Beneficiarios/Beneficiarios.Tests` | Pruebas unitarias del backend. |
-| `BeneficiariosFront/src` | Configuración de la app, funcionalidades y código compartido. |
+| `BeneficiariosFront/src` | Interfaz con React 19, TypeScript, Tailwind CSS y TanStack Query. |
 | `database/` | Esquema de SQL Server, catálogo de documentos de ejemplo y procedimientos almacenados. |
 
 Application depende de Domain. Infrastructure implementa los contratos de Application. La API compone las dependencias al iniciar.
@@ -33,29 +40,37 @@ También puedes preparar la base desde tu cliente SQL:
 
 El catálogo define formatos de ejemplo para el ejercicio. Puedes volver a ejecutar los scripts para conservar las tablas y los tipos de documento existentes.
 
-## Ejecutar la estructura inicial
+## Ejecutar la aplicación
 
-Requiere el SDK de .NET 8 y Node.js 22.12 o posterior.
-
-Backend, desde `Beneficiarios/`:
+En una terminal, desde la raíz del repositorio, inicia la API:
 
 ```powershell
+Set-Location .\Beneficiarios
 dotnet run --project Beneficiarios/Beneficiarios.csproj --launch-profile http
 ```
 
-La API usa `http://localhost:5264`. Swagger está en `/swagger` y `/api/health` permite comprobar que el proceso está disponible.
+Swagger está disponible en `http://localhost:5264/swagger`. `GET /api/health` comprueba que la API está en ejecución y `GET /api/documentos-identidad` comprueba que puede consultar el catálogo activo en SQL Server.
 
-`GET /api/documentos-identidad` lista los tipos activos. La configuración de desarrollo usa `localhost\SQLEXPRESS` con autenticación de Windows. Para otra instancia o entorno, configura `ConnectionStrings__Beneficiarios` con la cadena correspondiente.
+La configuración de desarrollo usa `localhost\SQLEXPRESS` con autenticación de Windows. Para otra instancia, configura `ConnectionStrings__Beneficiarios` en la terminal del backend antes de iniciar la API.
 
-El CRUD de beneficiarios está en Swagger. `GET /api/beneficiarios` lista registros y `POST /api/beneficiarios` crea uno. `GET`, `PUT` y `DELETE` operan sobre `/api/beneficiarios/{id}`. La API devuelve `400` si la validación falla, `404` para registros inexistentes y `409` si ya existe el documento.
-
-Frontend, desde `BeneficiariosFront/`:
+En una segunda terminal, también desde la raíz, inicia el frontend:
 
 ```powershell
-npm ci
-npm run dev
+Set-Location .\BeneficiariosFront
+npm.cmd ci
+npm.cmd run dev
 ```
 
-Vite redirige las peticiones `/api` al backend local. Ejecuta `npm run build` para comprobar TypeScript y compilar el frontend.
+Abre `http://localhost:5173`. Vite envía las peticiones `/api` a `http://localhost:5264`.
 
-Para ejecutar las pruebas, usa `dotnet test Beneficiarios.sln` desde la carpeta del backend.
+## Probar el sistema
+
+1. En la web, registra un beneficiario ficticio. Selecciona **DNI · Perú** y prueba con un número de ocho dígitos que empiece en cero, como `01234567`.
+2. Intenta registrar el mismo tipo y número de documento. La API devuelve `409` y la interfaz muestra el motivo. Un DNI con letras o una fecha futura debe generar un error de validación (`400` al enviar el dato directamente a la API).
+3. Edita el nombre, comprueba que cambió en el listado y elimina el registro de prueba. Al consultar su ID en Swagger, la API devuelve `404`.
+
+Ejecuta `dotnet test Beneficiarios.sln` desde `Beneficiarios/` para correr las pruebas unitarias. Desde `BeneficiariosFront/`, ejecuta `npm.cmd run build` para comprobar TypeScript y compilar la web.
+
+## Decisión técnica
+
+El catálogo guarda la longitud y el formato de cada documento. React usa esos datos para orientar al usuario, la API vuelve a validar antes de guardar y SQL Server protege la combinación de tipo y número mediante una restricción única. La API traduce un conflicto de unicidad a `409`, incluso si dos solicitudes intentan registrar el mismo documento al mismo tiempo.
