@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Beneficiarios.Application.Interfaces;
 using Beneficiarios.Application.Services;
 using Beneficiarios.Contracts;
@@ -12,9 +13,13 @@ public sealed class BeneficiariosController(IBeneficiarioRepository beneficiario
 {
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<Beneficiario>), StatusCodes.Status200OK, "application/json")]
-    public async Task<ActionResult<IReadOnlyList<Beneficiario>>> Listar(CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(HttpValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    public async Task<ActionResult<IReadOnlyList<Beneficiario>>> Listar(
+        [FromQuery, Range(1, 100)] int? limite,
+        [FromQuery, Range(1, int.MaxValue)] int? antesDeId,
+        CancellationToken cancellationToken)
     {
-        return Ok(await beneficiarios.ListarAsync(cancellationToken));
+        return Ok(await beneficiarios.ListarAsync(limite, antesDeId, cancellationToken));
     }
 
     [HttpGet("{id:int}")]

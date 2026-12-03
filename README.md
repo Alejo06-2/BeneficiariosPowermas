@@ -71,6 +71,14 @@ Abre `http://localhost:5173`. Vite envía las peticiones `/api` a `http://localh
 
 Ejecuta `dotnet test Beneficiarios.sln` desde `Beneficiarios/` para correr las pruebas unitarias. Desde `BeneficiariosFront/`, ejecuta `npm.cmd run build` para comprobar TypeScript y compilar la web.
 
+## Consultar beneficiarios por páginas
+
+`GET /api/beneficiarios?limite=50` devuelve hasta 50 registros ordenados de mayor a menor ID. Para la siguiente página, pasa el último ID recibido en `antesDeId`, por ejemplo `GET /api/beneficiarios?limite=50&antesDeId=42`. Una respuesta vacía indica que ya no hay más resultados.
+
+`limite` admite valores de 1 a 100 y toma el valor 50 cuando solo se indica `antesDeId`. La web muestra 50 registros por página y solicita un registro adicional para saber si puede avanzar. Las llamadas a la API sin parámetros conservan el listado completo. Si ya tienes una base local, vuelve a ejecutar `database/03_procedimientos.sql` o el inicializador antes de ejecutar el frontend actualizado.
+
+Para probar con volumen, ejecuta `database/04_datos_prueba.sql` en la base local. Agrega hasta 1.000 beneficiarios ficticios con documentos que empiezan por `DEMO`. Repetir el script conserva los registros existentes. La instalación normal carga únicamente el catálogo.
+
 ## Decisión técnica
 
 El catálogo guarda la longitud y el formato de cada documento. React usa esos datos para orientar al usuario, la API vuelve a validar antes de guardar y SQL Server protege la combinación de tipo y número mediante una restricción única. La API traduce un conflicto de unicidad a `409`, incluso si dos solicitudes intentan registrar el mismo documento al mismo tiempo.

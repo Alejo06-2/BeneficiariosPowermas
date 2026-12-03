@@ -9,10 +9,14 @@ namespace Beneficiarios.Infrastructure.Repositories;
 
 public sealed class BeneficiarioRepository(SqlConnectionFactory connectionFactory) : IBeneficiarioRepository
 {
-    public async Task<IReadOnlyList<Beneficiario>> ListarAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Beneficiario>> ListarAsync(int? limite, int? antesDeId, CancellationToken cancellationToken)
     {
         await using var connection = connectionFactory.Crear();
-        var filas = await connection.QueryAsync<BeneficiarioFila>(Comando("dbo.Beneficiario_Listar", null, cancellationToken));
+        var parametros = limite.HasValue || antesDeId.HasValue
+            ? new { Limite = limite ?? 50, AntesDeId = antesDeId }
+            : null;
+        var filas = await connection.QueryAsync<BeneficiarioFila>(
+            Comando("dbo.Beneficiario_Listar", parametros, cancellationToken));
         return filas.Select(fila => fila.AEntidad()).ToArray();
     }
 

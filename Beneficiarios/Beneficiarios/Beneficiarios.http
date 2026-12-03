@@ -12,3 +12,13 @@ Accept: application/json
 
 GET {{Beneficiarios_HostAddress}}/api/beneficiarios
 Accept: application/json
+
+###
+
+GET {{Beneficiarios_HostAddress}}/api/beneficiarios?limite=50
+Accept: application/json
+
+###
+
+GET {{Beneficiarios_HostAddress}}/api/beneficiarios?limite=50&antesDeId=42
+Accept: application/json

@@ -52,8 +52,13 @@ async function solicitar(ruta: string, opciones?: RequestInit): Promise<Response
   throw new ErrorApi('No se pudo completar la operación. Intenta nuevamente.')
 }
 
-export async function listarBeneficiarios(signal: AbortSignal): Promise<Beneficiario[]> {
-  return (await solicitar('beneficiarios', { signal })).json()
+export async function listarBeneficiarios(
+  limite: number, antesDeId: number | null, signal: AbortSignal,
+): Promise<Beneficiario[]> {
+  const parametros = new URLSearchParams({ limite: String(limite) })
+  if (antesDeId !== null) parametros.set('antesDeId', String(antesDeId))
+
+  return (await solicitar(`beneficiarios?${parametros}`, { signal })).json()
 }
 
 export async function listarDocumentos(signal: AbortSignal): Promise<DocumentoIdentidad[]> {

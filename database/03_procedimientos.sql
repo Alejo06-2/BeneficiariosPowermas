@@ -1,10 +1,14 @@
 CREATE OR ALTER PROCEDURE dbo.Beneficiario_Listar
+    @Limite int = NULL,
+    @AntesDeId int = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT Id, Nombres, Apellidos, DocumentoIdentidadId, NumeroDocumento, FechaNacimiento, Sexo
+    SELECT TOP (ISNULL(@Limite, 2147483647))
+        Id, Nombres, Apellidos, DocumentoIdentidadId, NumeroDocumento, FechaNacimiento, Sexo
     FROM dbo.Beneficiario
+    WHERE Id <= ISNULL(@AntesDeId - 1, 2147483647)
     ORDER BY Id DESC;
 END;
 GO
